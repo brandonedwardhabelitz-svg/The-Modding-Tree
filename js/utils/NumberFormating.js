@@ -41,8 +41,8 @@ function sumValues(x) {
 function standardTier1(n) {
     if (n <= 0) return ""
     let ones = ["", "U", "D", "T", "Qa", "Qi", "Sx", "Sp", "Oc", "No"]
-    let tens = ["", "Dc", "Vg", "Tg", "Qag", "Qig", "Sxg", "Spg", "Ocg", "Nog"]
-    let hundreds = ["", "Ce", "Dn", "Tc", "Qe", "Qu", "Sc", "Si", "Oe", "Ne"]
+    let tens = ["", "Dc", "Vg", "Tg", "Qag", "Qig", "Sxg", "Spg", "Ocg", "Ng"]
+    let hundreds = ["", "Ce", "Dn", "Tc", "Qe", "Qu", "Sc", "So", "Oe", "Ne"]
     return ones[n % 10] + tens[Math.floor(n / 10) % 10] + hundreds[Math.floor(n / 100) % 10]
 }
 
@@ -110,7 +110,6 @@ function standardFormat(decimal, precision) {
         let subExp3 = exp3 - 1
         let rem = tier.sub(Decimal.mul(lead, Decimal.pow(1000, exp3)))
         let subLead = subExp3 >= 0 ? rem.div(Decimal.pow(1000, subExp3)).floor().toNumber() : 0
-        let out = standardTier2(lead * Math.pow(1000, Math.min(exp3, 100)))
         if (exp3 <= 100) {
             let p1 = (lead === 1 ? "" : standardTier1(lead)) + standardTier2(Math.pow(1000, exp3))
             if (subExp3 >= 1 && subLead > 0) {
