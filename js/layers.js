@@ -292,3 +292,152 @@ addLayer("L4", {
             done() { return player.L4.points.gte(5) }
         },
     },
+    upgrades: {
+        11: {
+title: "Fortune III Pickaxe",
+description: "Diamonds Mined massively boost XP gain.",
+cost: new Decimal(1),
+effect() {
+return player[this.layer].points.add(1).pow(12)
+},
+effectDisplay() { return format(upgradeEffect(this.layer, this.id))+"x" },
+},
+12: {
+title: "Enchanting Table",
+description: "Diamonds Mined boost Nights Passed gain.",
+cost: new Decimal(10),
+effect() {
+return player[this.layer].points.add(1).pow(2.5)
+},
+effectDisplay() { return format(upgradeEffect(this.layer, this.id))+"x" },
+},
+},
+})
+addLayer("L5", {
+name: "dimensions visited",
+symbol: "DV",
+position: 0,
+startData() { return {
+unlocked: false,
+points: new Decimal(0),
+}},
+color: "#9C27B0",
+requires: new Decimal(1e24),
+resource: "dimensions visited",
+baseResource: "diamonds mined",
+baseAmount() {return player.L4.points},
+type: "normal",
+exponent: 0.4,
+branches: ["L6"],
+gainMult() {
+let mult = new Decimal(1)
+if (hasUpgrade('L6', 12)) mult = mult.times(upgradeEffect('L6', 12))
+return mult
+},
+gainExp() {
+return new Decimal(1)
+},
+row: 4,
+hotkeys: [
+{key: "v", description: "V: Reset for Dimensions Visited", onPress(){if (canReset(this.layer)) doReset(this.layer)}},
+],
+layerShown(){return player.L4.unlocked},
+passiveGeneration() {
+return hasMilestone('L6', 0) ? 1 : 0
+},
+doReset(resettingLayer) {
+let keep = []
+if (layers[resettingLayer].row >= 5 && hasMilestone("L6", 0)) keep.push("milestones", "upgrades", "challenges")
+if (layers[resettingLayer].row > this.row) layerDataReset(this.layer, keep)
+},
+milestones: {
+0: {
+requirementDescription: "1 Dimension Visited",
+effectDescription: "Keep Diamonds Mined milestones & upgrades and gain 100% of Diamonds Mined per second.",
+done() { return player.L5.points.gte(1) }
+},
+},
+upgrades: {
+11: {
+title: "Nether Fortress",
+description: "Dimensions Visited hyper-boost XP gain.",
+cost: new Decimal(1),
+effect() {
+return player[this.layer].points.add(1).pow(60)
+},
+effectDisplay() { return format(upgradeEffect(this.layer, this.id))+"x" },
+},
+12: {
+title: "The End Portal",
+description: "Dimensions Visited boost Diamonds Mined gain.",
+cost: new Decimal(25),
+effect() {
+return player[this.layer].points.add(1).pow(6)
+},
+effectDisplay() { return format(upgradeEffect(this.layer, this.id))+"x" },
+},
+},
+challenges: {
+11: {
+name: "Conquer the Trial Chambers",
+challengeDescription: "Mobs Killed gain is raised to ^0.4.",
+goalDescription: "1.00 NoTg XP",
+rewardDescription: "Multiply Diamonds Mined gain by 1.00 No.",
+canComplete() { return player.points.gte(1e120) },
+},
+},
+})
+addLayer("L6", {
+name: "end cities conquered",
+symbol: "EC",
+position: 0,
+startData() { return {
+unlocked: false,
+points: new Decimal(0),
+}},
+color: "#E91E63",
+requires: new Decimal(1e30),
+resource: "end cities conquered",
+baseResource: "dimensions visited",
+baseAmount() {return player.L5.points},
+type: "normal",
+exponent: 0.4,
+gainMult() {
+return new Decimal(1)
+},
+gainExp() {
+return new Decimal(1)
+},
+row: 5,
+hotkeys: [
+{key: "e", description: "E: Reset for End Cities Conquered", onPress(){if (canReset(this.layer)) doReset(this.layer)}},
+],
+layerShown(){return player.L5.unlocked},
+milestones: {
+0: {
+requirementDescription: "1 End City Conquered",
+effectDescription: "Keep Dimensions Visited milestones, upgrades, and Trial Chambers completion, and gain 100% of Dimensions Visited per second.",
+done() { return player.L6.points.gte(1) }
+},
+},
+upgrades: {
+11: {
+title: "Elytra & Shulker Shells",
+description: "End Cities Conquered raise XP gain to an exponent toward 1.00 Mi (10^3,003) XP!",
+cost: new Decimal(1),
+effect() {
+return player[this.layer].points.add(1).log10().add(1).pow(0.45).min(6)
+},
+effectDisplay() { return "^"+format(upgradeEffect(this.layer, this.id)) },
+},
+12: {
+title: "Dragon Head Trophy",
+description: "End Cities Conquered massively boost Dimensions Visited gain.",
+cost: new Decimal(5),
+effect() {
+return player[this.layer].points.add(1).pow(15)
+},
+effectDisplay() { return format(upgradeEffect(this.layer, this.id))+"x" },
+},
+},
+})
