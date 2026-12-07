@@ -38,12 +38,37 @@ function sumValues(x) {
     return x.reduce((a, b) => Decimal.add(a, b))
 }
 
+function standardTier1(n) {
+    if (n <= 0) return ""
+    let ones = ["", "U", "D", "T", "Qa", "Qi", "Sx", "Sp", "Oc", "No"]
+    let tens = ["", "Dc", "Vg", "Tg", "Qag", "Qig", "Sxg", "Spg", "Ocg", "Nog"]
+    let hundreds = ["", "Ce", "Dn", "Tc", "Qe", "Qu", "Sc", "Si", "Oe", "Ne"]
+    return ones[n % 10] + tens[Math.floor(n / 10) % 10] + hundreds[Math.floor(n / 100) % 10]
+}
+
+function standardTierName(t) {
+    if (t <= 0) return ""
+    let low = standardTier1(t % 1000)
+    let hi = Math.floor(t / 1000)
+    if (hi === 0) return low
+    let big = ["", "Mi", "Mc", "Na", "Pc", "Fm", "At", "Zp", "Yc", "Xn", "Vec", "Mec"]
+    let parts = []
+    let idx = 1
+    while (hi > 0 && idx < big.length) {
+        let chunk = hi % 1000
+        if (chunk > 0) {
+            let prefix = chunk === 1 ? "" : standardTier1(chunk)
+            parts.unshift(prefix + big[idx])
+        }
+        hi = Math.floor(hi / 1000)
+        idx++
+    }
+    if (low) parts.push(low)
+    return parts.join("-")
+}
+
 function standardFormat(decimal, precision) {
-    let suffixes = [
-        "", "K", "M", "B", "T", "Qa", "Qi", "Sx", "Sp", "Oc", "No",
-        "Dc", "UDc", "DDc", "TDc", "QaDc", "QiDc", "SxDc", "SpDc", "OcDc", "NoDc",
-        "Vg", "UVg", "DVg", "TVg", "QaVg", "QiVg", "SxVg", "SpVg", "OcVg", "NoVg", "Tg"
-    ]
+    let shortNames = ["", "K", "M", "B", "T", "Qa", "Qi", "Sx", "Sp", "Oc", "No"]
     let e = decimal.log10().floor()
     let tier = e.div(3).floor()
     let mantissa = decimal.div(Decimal.pow(10, tier.mul(3)))
@@ -52,10 +77,10 @@ function standardFormat(decimal, precision) {
         tier = tier.add(1)
     }
     let idx = tier.toNumber()
-    if (idx < suffixes.length) {
-        return mantissa.toStringWithDecimalPlaces(precision) + " " + suffixes[idx]
+    if (idx < shortNames.length) {
+        return mantissa.toStringWithDecimalPlaces(precision) + " " + shortNames[idx]
     }
-    return exponentialFormat(decimal, precision)
+    return mantissa.toStringWithDecimalPlaces(precision) + " " + standardTierName(idx - 1)
 }
 
 function format(decimal, precision = 2, small) {
@@ -72,7 +97,7 @@ function format(decimal, precision = 2, small) {
         if (slog.gte(1e6)) return "F" + format(slog.floor())
         else return Decimal.pow(10, slog.sub(slog.floor())).toStringWithDecimalPlaces(3) + "F" + commaFormat(slog.floor(), 0)
     }
-    else if (decimal.gte(1e96)) return exponentialFormat(decimal, precision)
+    else if (decimal.gte("1e3000003")) return exponentialFormat(decimal, precision)
     else if (decimal.gte(1e3)) return standardFormat(decimal, precision)
     else if (decimal.gte(0.0001) || !small) return regularFormat(decimal, precision)
     else if (decimal.eq(0)) return (0).toFixed(precision)
