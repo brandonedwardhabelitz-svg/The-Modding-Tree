@@ -12,17 +12,21 @@ let modInfo = {
 }
 
 let VERSION = {
-	num: "1.0",
-	name: "Survival Release",
+	num: "2.0",
+	name: "The 6-Layer Expansion",
 }
 
 let changelog = `<h1>Changelog:</h1><br>
+	<h3>v2.0</h3><br>
+		- Expanded to 6 total layers.<br>
+		- Rebalanced Food Eaten so progression feels smoother.<br>
+		- Raised Endgame to 1.00 Mi (10^3,003) XP.<br><br>
 	<h3>v1.0</h3><br>
 		- Added Mobs Killed, Food Eaten, and Nights Passed.<br>
 		- Added Kill the Warden and Slay the Ender Dragon challenges.<br>
 		- Endgame: 1e76 XP.`
 
-let winText = `Congratulations! You reached 10^76 XP and beaten The Minecraft Tree!`
+let winText = `Congratulations! You reached 1.00 Mi (10^3,003) XP and mastered The Minecraft Tree!`
 
 var doNotCallTheseFunctionsEveryTick = ["blowUpEverything"]
 
@@ -41,9 +45,14 @@ function getPointGen() {
 	let gain = new Decimal(1)
 	if (hasUpgrade('MK', 11)) gain = gain.times(3)
 	if (hasUpgrade('MK', 12)) gain = gain.times(upgradeEffect('MK', 12))
-	if (hasUpgrade('FE', 12)) gain = gain.times(100)
+	if (hasUpgrade('FE', 12)) gain = gain.times(15)
 	if (hasUpgrade('NP', 12)) gain = gain.times(upgradeEffect('NP', 12))
 	if (hasChallenge('NP', 11)) gain = gain.times(1e15)
+
+	// Layers 4, 5, and 6 XP boosts (ready for your new layers)
+	if (layers.L4 && hasUpgrade('L4', 11)) gain = gain.times(upgradeEffect('L4', 11))
+	if (layers.L5 && hasUpgrade('L5', 11)) gain = gain.times(upgradeEffect('L5', 11))
+	if (layers.L6 && hasUpgrade('L6', 11)) gain = gain.pow(upgradeEffect('L6', 11))
 
 	if (inChallenge('MK', 11)) gain = gain.pow(0.4)
 	if (inChallenge('NP', 11)) gain = gain.pow(0.25)
@@ -54,11 +63,11 @@ function addedPlayerData() { return {
 }}
 
 var displayThings = [
-	"Endgame: 1e76 XP"
+	"Endgame: 1.00 Mi (10^3,003) XP"
 ]
 
 function isEndgame() {
-	return player.points.gte(new Decimal("1e76"))
+	return player.points.gte(new Decimal("1e3003"))
 }
 
 var backgroundStyle = {
