@@ -1,6 +1,6 @@
 let modInfo = {
 	name: "The Minecraft Tree",
-	id: "the-minecraft-tree-brandon",
+	id: "the-minecraft-tree-v2",
 	author: "Doomsday690",
 	pointsName: "XP",
 	modFiles: ["layers.js", "tree.js"],
@@ -46,20 +46,20 @@ function getPointGen() {
 		return new Decimal(0)
 
 	let gain = new Decimal(1)
-	if (hasUpgrade('MK', 11)) gain = gain.times(3)
-	if (hasUpgrade('MK', 12)) gain = gain.times(upgradeEffect('MK', 12))
-	if (hasChallenge('MK', 11)) gain = gain.times(5)
-	if (hasUpgrade('FE', 12)) gain = gain.times(15)
-	if (hasUpgrade('NP', 12)) gain = gain.times(upgradeEffect('NP', 12))
-	if (hasChallenge('NP', 11)) gain = gain.times(1e15)
+	if (player.MK && hasUpgrade('MK', 11)) gain = gain.times(3)
+	if (player.MK && hasUpgrade('MK', 12)) gain = gain.times(upgradeEffect('MK', 12))
+	if (player.MK && hasChallenge('MK', 11)) gain = gain.times(5)
+	if (player.FE && hasUpgrade('FE', 12)) gain = gain.times(15)
+	if (player.NP && hasUpgrade('NP', 12)) gain = gain.times(upgradeEffect('NP', 12))
+	if (player.NP && hasChallenge('NP', 11)) gain = gain.times(1e15)
 
-	if (hasUpgrade('L4', 11)) gain = gain.times(upgradeEffect('L4', 11))
-	if (hasUpgrade('L5', 11)) gain = gain.times(upgradeEffect('L5', 11))
-	if (hasChallenge('L5', 11)) gain = gain.times(1e25)
-	if (hasUpgrade('L6', 11)) gain = gain.pow(upgradeEffect('L6', 11))
+	if (player.L4 && hasUpgrade('L4', 11)) gain = gain.times(upgradeEffect('L4', 11))
+	if (player.L5 && hasUpgrade('L5', 11)) gain = gain.times(upgradeEffect('L5', 11))
+	if (player.L5 && hasChallenge('L5', 11)) gain = gain.times(1e25)
+	if (player.L6 && hasUpgrade('L6', 11)) gain = gain.pow(upgradeEffect('L6', 11))
 
-	if (inChallenge('MK', 11)) gain = gain.pow(0.4)
-	if (inChallenge('NP', 11)) gain = gain.pow(0.25)
+	if (player.MK && inChallenge('MK', 11)) gain = gain.pow(0.4)
+	if (player.NP && inChallenge('NP', 11)) gain = gain.pow(0.25)
 	return gain
 }
 
