@@ -25,6 +25,7 @@ addLayer("MK", {
     gainExp() {
         let exp = new Decimal(1)
         if (inChallenge('NP', 11)) exp = exp.times(0.5)
+        if (inChallenge('L5', 11)) exp = exp.times(0.4)
         return exp
     },
     row: 0,
@@ -33,12 +34,13 @@ addLayer("MK", {
     ],
     layerShown(){return true},
     passiveGeneration() {
-        return hasMilestone('NP', 0) ? 1 : 0
+        return (hasMilestone('NP', 0) || hasMilestone('L4', 0)) ? 1 : 0
     },
     doReset(resettingLayer) {
         let keep = []
         if (resettingLayer == "FE" && hasMilestone("FE", 0)) keep.push("upgrades")
         if (resettingLayer == "NP" && hasMilestone("FE", 2)) keep.push("upgrades", "challenges")
+        if (layers[resettingLayer].row >= 3) keep.push("upgrades", "challenges")
         if (layers[resettingLayer].row > this.row) layerDataReset(this.layer, keep)
     },
     upgrades: {
@@ -70,7 +72,7 @@ addLayer("MK", {
         11: {
             name: "Kill the Warden",
             challengeDescription: "XP gain is raised to ^0.4.",
-            goalDescription: "1,000,000 XP",
+            goalDescription: "1.00 M XP",
             rewardDescription: "Multiply Mobs Killed gain by 100x.",
             canComplete() { return player.points.gte(1e6) },
         },
@@ -108,11 +110,12 @@ addLayer("FE", {
     ],
     layerShown(){return player.MK.unlocked},
     passiveGeneration() {
-        return hasMilestone('NP', 1) ? 1 : 0
+        return (hasMilestone('NP', 1) || hasMilestone('L4', 0)) ? 1 : 0
     },
     doReset(resettingLayer) {
         let keep = []
         if (resettingLayer == "NP") keep.push("milestones")
+        if (layers[resettingLayer].row >= 3) keep.push("milestones", "upgrades")
         if (layers[resettingLayer].row > this.row) layerDataReset(this.layer, keep)
     },
     milestones: {
@@ -122,7 +125,7 @@ addLayer("FE", {
             done() { return player.FE.points.gte(25) }
         },
         1: {
-            requirementDescription: "10^10 XP",
+            requirementDescription: "10.00 B XP",
             effectDescription: "Multiply Food Eaten gain by 10x.",
             done() { return player.points.gte(1e10) }
         },
@@ -135,24 +138,24 @@ addLayer("FE", {
     upgrades: {
         11: {
             title: "Cooked Steak",
-            description: "Food Eaten boosts Mobs Killed gain.",
+            description: "Food Eaten gently boosts Mobs Killed gain.",
             cost: new Decimal(1),
             effect() {
-                return player[this.layer].points.add(1).pow(0.75)
+                return player[this.layer].points.add(1).pow(0.35)
             },
             effectDisplay() { return format(upgradeEffect(this.layer, this.id))+"x" },
         },
         12: {
             title: "Golden Apple",
-            description: "Multiply XP gain by 100x.",
-            cost: new Decimal(5),
+            description: "Multiply XP gain by 15x.",
+            cost: new Decimal(15),
         },
         13: {
             title: "Enchanted Golden Apple",
-            description: "Food Eaten massively boosts Mobs Killed gain.",
-            cost: new Decimal(1000),
+            description: "Food Eaten boosts Mobs Killed gain.",
+            cost: new Decimal(1e5),
             effect() {
-                return player[this.layer].points.add(1).pow(1.5)
+                return player[this.layer].points.add(1).pow(0.5)
             },
             effectDisplay() { return format(upgradeEffect(this.layer, this.id))+"x" },
         },
@@ -174,8 +177,11 @@ addLayer("NP", {
     baseAmount() {return player.FE.points},
     type: "normal",
     exponent: 0.5,
+    branches: ["L4"],
     gainMult() {
-        return new Decimal(1)
+        let mult = new Decimal(1)
+        if (hasUpgrade('L4', 12)) mult = mult.times(upgradeEffect('L4', 12))
+        return mult
     },
     gainExp() {
         return new Decimal(1)
@@ -185,6 +191,14 @@ addLayer("NP", {
         {key: "n", description: "N: Reset for Nights Passed", onPress(){if (canReset(this.layer)) doReset(this.layer)}},
     ],
     layerShown(){return player.FE.unlocked},
+    passiveGeneration() {
+        return hasMilestone('L4', 1) ? 1 : 0
+    },
+    doReset(resettingLayer) {
+        let keep = []
+        if (layers[resettingLayer].row >= 3 && hasMilestone("L4", 0)) keep.push("milestones", "upgrades", "challenges")
+        if (layers[resettingLayer].row > this.row) layerDataReset(this.layer, keep)
+    },
     milestones: {
         0: {
             requirementDescription: "1 Night Passed",
@@ -200,19 +214,19 @@ addLayer("NP", {
     upgrades: {
         11: {
             title: "Full Diamond Armor",
-            description: "Nights Passed massively boost Food Eaten gain.",
+            description: "Nights Passed boost Food Eaten gain.",
             cost: new Decimal(1),
             effect() {
-                return player[this.layer].points.add(1).pow(1.5)
+                return player[this.layer].points.add(1).pow(1.25)
             },
             effectDisplay() { return format(upgradeEffect(this.layer, this.id))+"x" },
         },
         12: {
             title: "Full Netherite Beacon",
-            description: "Nights Passed exponentially boost XP gain toward 10^76.",
+            description: "Nights Passed strongly boost XP gain.",
             cost: new Decimal(10),
             effect() {
-                return player[this.layer].points.add(1).pow(4)
+                return player[this.layer].points.add(1).pow(3.5)
             },
             effectDisplay() { return format(upgradeEffect(this.layer, this.id))+"x" },
         },
@@ -221,9 +235,60 @@ addLayer("NP", {
         11: {
             name: "Slay the Ender Dragon",
             challengeDescription: "XP gain is raised to ^0.25 and Mobs Killed gain is raised to ^0.5.",
-            goalDescription: "10^25 XP",
-            rewardDescription: "Multiply XP gain by 10^15x.",
+            goalDescription: "10.00 Sp XP",
+            rewardDescription: "Multiply XP gain by 1.00 Qax.",
             canComplete() { return player.points.gte(1e25) },
         },
     },
 })
+
+addLayer("L4", {
+    name: "diamonds mined",
+    symbol: "DM",
+    position: 0,
+    startData() { return {
+        unlocked: false,
+        points: new Decimal(0),
+    }},
+    color: "#00BCD4",
+    requires: new Decimal(1e9),
+    resource: "diamonds mined",
+    baseResource: "nights passed",
+    baseAmount() {return player.NP.points},
+    type: "normal",
+    exponent: 0.45,
+    branches: ["L5"],
+    gainMult() {
+        let mult = new Decimal(1)
+        if (hasUpgrade('L5', 12)) mult = mult.times(upgradeEffect('L5', 12))
+        if (hasChallenge('L5', 11)) mult = mult.times(1e30)
+        return mult
+    },
+    gainExp() {
+        return new Decimal(1)
+    },
+    row: 3,
+    hotkeys: [
+        {key: "d", description: "D: Reset for Diamonds Mined", onPress(){if (canReset(this.layer)) doReset(this.layer)}},
+    ],
+    layerShown(){return player.NP.unlocked},
+    passiveGeneration() {
+        return hasMilestone('L5', 0) ? 1 : 0
+    },
+    doReset(resettingLayer) {
+        let keep = []
+        if (layers[resettingLayer].row >= 4 && hasMilestone("L5", 0)) keep.push("milestones", "upgrades")
+        if (layers[resettingLayer].row > this.row) layerDataReset(this.layer, keep)
+    },
+    milestones: {
+        0: {
+            requirementDescription: "1 Diamond Mined",
+            effectDescription: "Keep Nights Passed milestones, upgrades, and Slay the Ender Dragon on reset.",
+            done() { return player.L4.points.gte(1) }
+        },
+        1: {
+            requirementDescription: "5 Diamonds Mined",
+            effectDescription: "Gain 100% of Nights Passed per second.",
+            done() { return player.L4.points.gte(5) }
+        },
+    },
