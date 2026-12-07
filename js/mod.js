@@ -12,11 +12,13 @@ let modInfo = {
 }
 
 let VERSION = {
-	num: "2.1",
+	num: "2.2",
 	name: "The 6-Layer Expansion",
 }
 
 let changelog = `<h1>Changelog:</h1><br>
+	<h3>v2.2</h3><br>
+		- Added live digit-to-height conversion display (1 digit = 1 cm).<br><br>
 	<h3>v2.1</h3><br>
 		- Fixed startup crash and polished Minecraft theme.<br>
 		- Added extra challenge XP rewards.<br><br>
@@ -66,8 +68,19 @@ function getPointGen() {
 function addedPlayerData() { return {
 }}
 
+function getHeightText() {
+	let cm = player.points.lt(1) ? new Decimal(1) : new Decimal(player.points.log10()).floor().add(1)
+	let digitLabel = " (" + commaFormat(cm, 0) + (cm.eq(1) ? " digit)" : " digits)")
+	if (cm.lt(100)) return format(cm) + " centimeters tall" + digitLabel
+	let meters = cm.div(100)
+	if (meters.lt(1000)) return format(meters) + " meters tall" + digitLabel
+	let km = meters.div(1000)
+	return format(km) + " kilometers tall" + digitLabel
+}
+
 var displayThings = [
-	"Endgame: 1.00 Mi (10^3,003) XP"
+	"Endgame: 1.00 Mi (10^3,003) XP",
+	function() { return "This current number of XP equals: " + getHeightText() }
 ]
 
 function isEndgame() {
