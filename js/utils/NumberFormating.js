@@ -38,94 +38,24 @@ function sumValues(x) {
     return x.reduce((a, b) => Decimal.add(a, b))
 }
 
-function standardTierName(t) {
-    if (t <= 0) return ""
-    let ones = ["", "U", "D", "T", "Qa", "Qi", "Sx", "Sp", "Oc", "No"]
-    let tens = ["", "Dc", "Vg", "Tg", "Qag", "Qig", "Sxg", "Spg", "Ocg", "Nog"]
-    let hundreds = ["", "Ce", "Dn", "Tc", "Qe", "Qu", "Sc", "Si", "Oe", "Ne"]
-    let rem = t % 1000
-    let low = ones[rem % 10] + tens[Math.floor(rem / 10) % 10] + hundreds[Math.floor(rem / 100) % 10]
-    let hi = Math.floor(t / 1000)
-    if (hi === 0) return low
-    let big = ["", "Mi", "Mc", "Na", "Pc", "Fm", "At", "Zp", "Yc", "Xn", "Vec", "Mec"]
-    let out = ""
-    let idx = 1
-    while (hi > 0 && idx < big.length) {
-        let chunk = hi % 1000
-        if (chunk > 0) {
-            let prefix = chunk === 1 ? "" : standardTierName(chunk)
-            out = prefix + big[idx] + (out ? "-" + out : "")
-        }
-        hi = Math.floor(hi / 1000)
-        idx++
-    }
-    return out + (low ? "-" + low : "")
-}
 function standardFormat(decimal, precision) {
+    let suffixes = [
+        "", "K", "M", "B", "T", "Qa", "Qi", "Sx", "Sp", "Oc", "No",
+        "Dc", "UDc", "DDc", "TDc", "QaDc", "QiDc", "SxDc", "SpDc", "OcDc", "NoDc",
+        "Vg", "UVg", "DVg", "TVg", "QaVg", "QiVg", "SxVg", "SpVg", "OcVg", "NoVg", "Tg"
+    ]
     let e = decimal.log10().floor()
     let tier = e.div(3).floor()
-    if (tier.lt(10)) {
-        let suffix = ["", "K", "M", "B", "T", "Qa", "Qi", "Sx", "Sp", "Oc", "No"][tier.toNumber()]
-        let mantissa = decimal.div(Decimal.pow(10, tier.mul(3)))
-        return mantissa.toStringWithDecimalPlaces(precision) + " " + suffix
+    let mantissa = decimal.div(Decimal.pow(10, tier.mul(3)))
+    if (mantissa.toStringWithDecimalPlaces(precision) == 1000) {
+        mantissa = decimalOne
+        tier = tier.add(1)
     }
-    if (tier.lt(1e12)) {
-        let suffix = standardTierName(tier.sub(1).toNumber())
-        let mantissa = decimal.div(Decimal.pow(10, tier.mul(3)))
-        return mantissa.toStringWithDecimalPlaces(precision) + " " + suffix
+    let idx = tier.toNumber()
+    if (idx < suffixes.length) {
+        return mantissa.toStringWithDecimalPlaces(precision) + " " + suffixes[idx]
     }
-    let exp3 = tier.log10().div(3).floor().toNumber()
-    let big = [
-        "", "Mi", "Mc", "Na", "Pc", "Fm", "At", "Zp", "Yc", "Xn",
-        "Vec", "Mec", "Duec", "Trec", "Tetrec", "Pentec", "Hexec", "Heptec", "Octec", "Ennec",
-        "Ic", "UIc", "DIc", "TIc", "QaIc", "QiIc", "SxIc", "SpIc", "OcIc", "NoIc",
-        "Trc", "UTrc", "DTrc", "TTrc", "QaTrc", "QiTrc", "SxTrc", "SpTrc", "OcTrc", "NoTrc",
-        "Tec", "UTec", "DTec", "TTec", "QaTec", "QiTec", "SxTec", "SpTec", "OcTec", "NoTec",
-        "Pec", "UPec", "DPec", "TPec", "QaPec", "QiPec", "SxPec", "SpPec", "OcPec", "NoPec",
-        "Hxc", "UHxc", "DHxc", "THxc", "QaHxc", "QiHxc", "SxHxc", "SpHxc", "OcHxc", "NoHxc",
-        "Hpc", "UHpc", "DHpc", "THpc", "QaHpc", "QiHpc", "SxHpc", "SpHpc", "OcHpc", "NoHpc",
-        "Occ", "UOcc", "DOcc", "TOcc", "QaOcc", "QiOcc", "SxOcc", "SpOcc", "OcOcc", "NoOcc",
-        "Enc", "UEnc", "DEnc", "TEnc", "QaEnc", "QiEnc", "SxEnc", "SpEnc", "OcEnc", "NoEnc",
-        "Hc"
-    ]
-    if (exp3 < big.length) {
-        let lead = tier.div(Decimal.pow(1000, exp3)).floor().toNumber()
-        let prefix = lead === 1 ? "" : standardTierName(lead)
-        return prefix + big[exp3]
-    }
-    let hyper = [
-        { min: 100, name: "Hc" },
-        { min: 200, name: "Dhc" },
-        { min: 300, name: "Trhc" },
-        { min: 400, name: "Tehc" },
-        { min: 500, name: "Pehc" },
-        { min: 600, name: "Hxhc" },
-        { min: 700, name: "Hphc" },
-        { min: 800, name: "Ochc" },
-        { min: 900, name: "Enhc" },
-        { min: 1000, name: "Kl" },
-        { min: 1000000, name: "Kal" },
-        { min: 1e9, name: "Mej" },
-        { min: 1e12, name: "Gij" },
-        { min: 1e15, name: "Ast" },
-        { min: 1e18, name: "Lun" },
-        { min: 1e21, name: "Ferm" },
-        { min: 1e24, name: "Jov" },
-        { min: 1e27, name: "Sol" },
-        { min: 1e30, name: "Bet" },
-        { min: 1e33, name: "Gloc" },
-        { min: 1e36, name: "Gax" },
-        { min: 1e39, name: "Sup" },
-        { min: 1e42, name: "Vers" },
-        { min: 1e45, name: "Mult" }
-    ]
-    let chosen = hyper[0]
-    for (let i = 0; i < hyper.length; i++) {
-        if (exp3 >= hyper[i].min) chosen = hyper[i]
-    }
-    let lead = Math.floor(exp3 / chosen.min)
-    let prefix = (lead <= 1 || lead >= 1000) ? "" : standardTierName(lead)
-    return prefix + chosen.name
+    return exponentialFormat(decimal, precision)
 }
 
 function format(decimal, precision = 2, small) {
@@ -142,10 +72,8 @@ function format(decimal, precision = 2, small) {
         if (slog.gte(1e6)) return "F" + format(slog.floor())
         else return Decimal.pow(10, slog.sub(slog.floor())).toStringWithDecimalPlaces(3) + "F" + commaFormat(slog.floor(), 0)
     }
-    else if (decimal.gte("ee3e46") && decimal.lt("1F1e300")) return "e" + format(decimal.log10(), precision)
-    else if (decimal.gte(1e9) && decimal.lt("1F1e300")) return standardFormat(decimal, precision)
-    else if (decimal.gte(1e9)) return exponentialFormat(decimal, precision)
-    else if (decimal.gte(1e3)) return commaFormat(decimal, 0)
+    else if (decimal.gte(1e96)) return exponentialFormat(decimal, precision)
+    else if (decimal.gte(1e3)) return standardFormat(decimal, precision)
     else if (decimal.gte(0.0001) || !small) return regularFormat(decimal, precision)
     else if (decimal.eq(0)) return (0).toFixed(precision)
 
@@ -161,7 +89,7 @@ function format(decimal, precision = 2, small) {
 
 function formatWhole(decimal) {
     decimal = new Decimal(decimal)
-    if (decimal.gte(1e9)) return format(decimal, 2)
+    if (decimal.gte(1e3)) return format(decimal, 2)
     if (decimal.lte(0.99) && !decimal.eq(0)) return format(decimal, 2)
     return format(decimal, 0)
 }
