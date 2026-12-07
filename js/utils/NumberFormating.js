@@ -46,12 +46,24 @@ function standardTier1(n) {
     return ones[n % 10] + tens[Math.floor(n / 10) % 10] + hundreds[Math.floor(n / 100) % 10]
 }
 
-function standardTierName(t) {
+function standardTier2(t) {
     if (t <= 0) return ""
     let low = standardTier1(t % 1000)
     let hi = Math.floor(t / 1000)
     if (hi === 0) return low
-    let big = ["", "Mi", "Mc", "Na", "Pc", "Fm", "At", "Zp", "Yc", "Xn", "Vec", "Mec"]
+    let big = [
+        "", "Mi", "Mc", "Na", "Pc", "Fm", "At", "Zp", "Yc", "Xn",
+        "Vec", "Mec", "Duec", "Trec", "Tetrec", "Pentec", "Hexec", "Heptec", "Octec", "Ennec",
+        "Ic", "UIc", "DIc", "TIc", "QaIc", "QiIc", "SxIc", "SpIc", "OcIc", "NoIc",
+        "Trc", "UTrc", "DTrc", "TTrc", "QaTrc", "QiTrc", "SxTrc", "SpTrc", "OcTrc", "NoTrc",
+        "Tec", "UTec", "DTec", "TTec", "QaTec", "QiTec", "SxTec", "SpTec", "OcTec", "NoTec",
+        "Pec", "UPec", "DPec", "TPec", "QaPec", "QiPec", "SxPec", "SpPec", "OcPec", "NoPec",
+        "Hxc", "UHxc", "DHxc", "THxc", "QaHxc", "QiHxc", "SxHxc", "SpHxc", "OcHxc", "NoHxc",
+        "Hpc", "UHpc", "DHpc", "THpc", "QaHpc", "QiHpc", "SxHpc", "SpHpc", "OcHpc", "NoHpc",
+        "Occ", "UOcc", "DOcc", "TOcc", "QaOcc", "QiOcc", "SxOcc", "SpOcc", "OcOcc", "NoOcc",
+        "Enc", "UEnc", "DEnc", "TEnc", "QaEnc", "QiEnc", "SxEnc", "SpEnc", "OcEnc", "NoEnc",
+        "Hc"
+    ]
     let parts = []
     let idx = 1
     while (hi > 0 && idx < big.length) {
@@ -71,16 +83,64 @@ function standardFormat(decimal, precision) {
     let shortNames = ["", "K", "M", "B", "T", "Qa", "Qi", "Sx", "Sp", "Oc", "No"]
     let e = decimal.log10().floor()
     let tier = e.div(3).floor()
-    let mantissa = decimal.div(Decimal.pow(10, tier.mul(3)))
-    if (mantissa.toStringWithDecimalPlaces(precision) == 1000) {
-        mantissa = decimalOne
-        tier = tier.add(1)
+    if (tier.lt(11)) {
+        let mantissa = decimal.div(Decimal.pow(10, tier.mul(3)))
+        if (mantissa.toStringWithDecimalPlaces(precision) == 1000) {
+            mantissa = decimalOne
+            tier = tier.add(1)
+        }
+        if (tier.lt(11)) {
+            return mantissa.toStringWithDecimalPlaces(precision) + " " + shortNames[tier.toNumber()]
+        }
     }
-    let idx = tier.toNumber()
-    if (idx < shortNames.length) {
-        return mantissa.toStringWithDecimalPlaces(precision) + " " + shortNames[idx]
+    if (tier.lt(1e303)) {
+        if (tier.lt(1e12)) {
+            let mantissa = decimal.div(Decimal.pow(10, tier.mul(3)))
+            if (mantissa.toStringWithDecimalPlaces(precision) == 1000) {
+                mantissa = decimalOne
+                tier = tier.add(1)
+            }
+            if (tier.lt(1e12)) {
+                return mantissa.toStringWithDecimalPlaces(precision) + " " + standardTier2(tier.sub(1).toNumber())
+            }
+        }
+        let logTier = tier.log10().floor()
+        let exp3 = logTier.div(3).floor().toNumber()
+        let lead = tier.div(Decimal.pow(1000, exp3)).floor().toNumber()
+        let subExp3 = exp3 - 1
+        let rem = tier.sub(Decimal.mul(lead, Decimal.pow(1000, exp3)))
+        let subLead = subExp3 >= 0 ? rem.div(Decimal.pow(1000, subExp3)).floor().toNumber() : 0
+        let out = standardTier2(lead * Math.pow(1000, Math.min(exp3, 100)))
+        if (exp3 <= 100) {
+            let p1 = (lead === 1 ? "" : standardTier1(lead)) + standardTier2(Math.pow(1000, exp3))
+            if (subExp3 >= 1 && subLead > 0) {
+                let p2 = (subLead === 1 ? "" : standardTier1(subLead)) + standardTier2(Math.pow(1000, subExp3))
+                return p1 + "-" + p2
+            }
+            return p1
+        }
     }
-    return mantissa.toStringWithDecimalPlaces(precision) + " " + standardTierName(idx - 1)
+    let tier3Names = [
+        "", "Kla'", "Mga'", "Gig'", "Ter'", "Pet'", "Exa'", "Zet'", "Yot'", "Ast'",
+        "Lun'", "Ferm'", "Jov'", "Sol'", "Bet'", "Gloc'", "Gax'", "Sup'", "Vers'", "Mult'"
+    ]
+    let logTier = tier.log10().floor()
+    let t3Index = logTier.div(3).floor().toNumber()
+    if (t3Index < tier3Names.length) {
+        let base = Decimal.pow(1000, t3Index)
+        let lead = tier.div(base).floor().toNumber()
+        let remTier = tier.sub(Decimal.mul(lead, base))
+        let subIndex = t3Index - 1
+        let subLead = subIndex >= 1 ? remTier.div(Decimal.pow(1000, subIndex)).floor().toNumber() : 0
+        let prefix = lead === 1 ? "" : standardTier2(lead)
+        let out = prefix + tier3Names[t3Index]
+        if (subIndex >= 1 && subLead > 0) {
+            let subPrefix = subLead === 1 ? "" : standardTier2(subLead)
+            out += "-" + subPrefix + tier3Names[subIndex]
+        }
+        return out
+    }
+    return "e" + format(e, precision)
 }
 
 function format(decimal, precision = 2, small) {
@@ -97,8 +157,8 @@ function format(decimal, precision = 2, small) {
         if (slog.gte(1e6)) return "F" + format(slog.floor())
         else return Decimal.pow(10, slog.sub(slog.floor())).toStringWithDecimalPlaces(3) + "F" + commaFormat(slog.floor(), 0)
     }
-    else if (decimal.gte("1e3000003")) return exponentialFormat(decimal, precision)
-    else if (decimal.gte(1e3)) return standardFormat(decimal, precision)
+    else if (decimal.gte(1e3) && decimal.lt("1F1e300")) return standardFormat(decimal, precision)
+    else if (decimal.gte(1e3)) return exponentialFormat(decimal, precision)
     else if (decimal.gte(0.0001) || !small) return regularFormat(decimal, precision)
     else if (decimal.eq(0)) return (0).toFixed(precision)
 
