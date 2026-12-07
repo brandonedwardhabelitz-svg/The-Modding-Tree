@@ -75,7 +75,7 @@ function isEndgame() {
 }
 
 var backgroundStyle = {
-	"background-color": "#0b140e"
+
 }
 
 function maxTickLength() {
