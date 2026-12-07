@@ -426,7 +426,7 @@ title: "Elytra & Shulker Shells",
 description: "End Cities Conquered raise XP gain to an exponent toward 1.00 Mi (10^3,003) XP!",
 cost: new Decimal(1),
 effect() {
-return player[this.layer].points.add(1).log10().add(1).pow(0.45).min(6)
+return new Decimal(player[this.layer].points.add(1).log10()).add(1).pow(0.45).min(6)
 },
 effectDisplay() { return "^"+format(upgradeEffect(this.layer, this.id)) },
 },
