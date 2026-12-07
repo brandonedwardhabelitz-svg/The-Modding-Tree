@@ -12,11 +12,14 @@ let modInfo = {
 }
 
 let VERSION = {
-	num: "2.0",
+	num: "2.1",
 	name: "The 6-Layer Expansion",
 }
 
 let changelog = `<h1>Changelog:</h1><br>
+	<h3>v2.1</h3><br>
+		- Fixed startup crash and polished Minecraft theme.<br>
+		- Added extra challenge XP rewards.<br><br>
 	<h3>v2.0</h3><br>
 		- Expanded to 6 total layers.<br>
 		- Rebalanced Food Eaten so progression feels smoother.<br>
@@ -45,14 +48,15 @@ function getPointGen() {
 	let gain = new Decimal(1)
 	if (hasUpgrade('MK', 11)) gain = gain.times(3)
 	if (hasUpgrade('MK', 12)) gain = gain.times(upgradeEffect('MK', 12))
+	if (hasChallenge('MK', 11)) gain = gain.times(5)
 	if (hasUpgrade('FE', 12)) gain = gain.times(15)
 	if (hasUpgrade('NP', 12)) gain = gain.times(upgradeEffect('NP', 12))
 	if (hasChallenge('NP', 11)) gain = gain.times(1e15)
 
-	// Layers 4, 5, and 6 XP boosts (ready for your new layers)
-	if (layers.L4 && hasUpgrade('L4', 11)) gain = gain.times(upgradeEffect('L4', 11))
-	if (layers.L5 && hasUpgrade('L5', 11)) gain = gain.times(upgradeEffect('L5', 11))
-	if (layers.L6 && hasUpgrade('L6', 11)) gain = gain.pow(upgradeEffect('L6', 11))
+	if (hasUpgrade('L4', 11)) gain = gain.times(upgradeEffect('L4', 11))
+	if (hasUpgrade('L5', 11)) gain = gain.times(upgradeEffect('L5', 11))
+	if (hasChallenge('L5', 11)) gain = gain.times(1e25)
+	if (hasUpgrade('L6', 11)) gain = gain.pow(upgradeEffect('L6', 11))
 
 	if (inChallenge('MK', 11)) gain = gain.pow(0.4)
 	if (inChallenge('NP', 11)) gain = gain.pow(0.25)
@@ -71,7 +75,7 @@ function isEndgame() {
 }
 
 var backgroundStyle = {
-
+	"background-color": "#0b140e"
 }
 
 function maxTickLength() {
