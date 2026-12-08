@@ -11,20 +11,23 @@ let modInfo = {
 }
 
 let VERSION = {
-    num: "1.0",
-    name: "Standard Release",
+    num: "1.1",
+    name: "Automation Update",
 }
 
 let changelog = `<h1>Changelog:</h1><br>
+    <h3>v1.1</h3><br>
+        - Added Layer 4: Automation (3 milestones, 10 upgrades).<br>
+        - New Endgame: 1.00 Mi Coins.<br>
     <h3>v1.0</h3><br>
         - Added 3 layers and 3 challenges.<br>
         - Endgame: 10 QaVgCe Coins.`
 
-let winText = `Congratulations! You reached 10 QaVgCe Coins and beat the game!`
+let winText = `Congratulations! You reached 1.00 Mi Coins and beat the game!`
 
 var doNotCallTheseFunctionsEveryTick = ["blowUpEverything"]
 
-const ENDGAME_COINS = new Decimal("1e376")
+const ENDGAME_COINS = new Decimal("1e3003")
 
 function getStartPoints() {
     return new Decimal(modInfo.initialStartPoints)
@@ -61,6 +64,15 @@ function getPointGen() {
     if (hasUpgrade('g', 11)) gain = gain.times(1e25)
     if (inChallenge('g', 11)) gain = gain.pow(0.25)
     if (hasChallenge('g', 11)) gain = gain.pow(1.15)
+
+    // Layer 4 (a) Boosts & Upgrades
+    if (player.a.unlocked) gain = gain.times(tmp.a.effect)
+    if (hasUpgrade('a', 11)) gain = gain.times("1e390")
+    if (hasUpgrade('a', 12)) gain = gain.times(upgradeEffect('a', 12))
+    if (hasUpgrade('a', 14)) gain = gain.pow(1.12)
+    if (hasUpgrade('a', 15)) gain = gain.times(upgradeEffect('a', 15))
+    if (hasUpgrade('a', 22)) gain = gain.pow(1.20)
+    if (hasUpgrade('a', 25)) gain = gain.pow(1.35)
 
     return gain
 }
