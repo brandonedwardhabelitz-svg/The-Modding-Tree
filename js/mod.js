@@ -1,6 +1,6 @@
 let modInfo = {
     name: "The Coin Tree",
-    id: "coin-tree-standard-3layers",
+    id: "coin-tree-standard-4layers",
     author: "YourName",
     pointsName: "Coins",
     modFiles: ["layers.js", "tree.js"],
@@ -18,6 +18,7 @@ let VERSION = {
 let changelog = `<h1>Changelog:</h1><br>
     <h3>v1.1</h3><br>
         - Added Layer 4: Automation (3 milestones, 10 upgrades).<br>
+        - Added full automation for Prestige, Boosters, and Galaxies.<br>
         - New Endgame: 1.00 Mi Coins.<br>
     <h3>v1.0</h3><br>
         - Added 3 layers and 3 challenges.<br>
@@ -54,19 +55,19 @@ function getPointGen() {
     if (hasChallenge('p', 11)) gain = gain.times(100)
 
     // Layer 2 (b) Boosts & Challenge
-    if (player.b.unlocked) gain = gain.times(tmp.b.effect)
+    if (player.b && player.b.unlocked) gain = gain.times(tmp.b.effect)
     if (hasUpgrade('b', 11)) gain = gain.times(upgradeEffect('b', 11))
     if (inChallenge('b', 11)) gain = gain.div(1e15).max(1)
     if (hasChallenge('b', 11)) gain = gain.pow(1.1)
 
     // Layer 3 (g) Boosts & Challenge
-    if (player.g.unlocked) gain = gain.times(tmp.g.effect)
+    if (player.g && player.g.unlocked) gain = gain.times(tmp.g.effect)
     if (hasUpgrade('g', 11)) gain = gain.times(1e25)
     if (inChallenge('g', 11)) gain = gain.pow(0.25)
     if (hasChallenge('g', 11)) gain = gain.pow(1.15)
 
     // Layer 4 (a) Boosts & Upgrades
-    if (player.a.unlocked) gain = gain.times(tmp.a.effect)
+    if (player.a && player.a.unlocked) gain = gain.times(tmp.a.effect)
     if (hasUpgrade('a', 11)) gain = gain.times("1e390")
     if (hasUpgrade('a', 12)) gain = gain.times(upgradeEffect('a', 12))
     if (hasUpgrade('a', 14)) gain = gain.pow(1.12)
