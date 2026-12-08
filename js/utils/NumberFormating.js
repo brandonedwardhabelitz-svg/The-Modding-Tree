@@ -243,7 +243,7 @@ function standardFormat(decimal, precision) {
         }
     }
 
-    // Tier 3 suffixes (Kla', Mga', Gig', etc. starting at tier >= 1e303 up to 1e1e100)
+    // Tier 3 suffixes (Kla', Mga', Gig', etc. starting at tier >= 1e303 up to e1e100)
     let t3Index = logTier.sub(300).div(3).floor().toNumber()
     if (t3Index >= 1 && t3Index < STANDARD_TIER3.length) {
         let base = Decimal.pow(1000, t3Index + 100)
@@ -274,13 +274,14 @@ function format(decimal, precision = 2, small) {
     if (decimal.sign < 0) return "-" + format(decimal.neg(), precision, small)
     if (decimal.mag == Number.POSITIVE_INFINITY) return "Infinity"
 
-    // Hyper-Tower Custom Prefixes (e1e100 up to F1e308)
-    if (decimal.gte("1e1e100") && decimal.lte("F1e308")) {
+    // Safe slog() check for e1e100 (slog >= 3.301) up to F1e308 (slog <= 308)
+    let slogVal = decimal.slog().toNumber()
+    if (slogVal >= 3.301 && slogVal <= 308) {
         return hyperFormat(decimal, precision)
     }
 
     // Beyond F1e308 fallback
-    if (decimal.gt("F1e308")) {
+    if (slogVal > 308) {
         var slog = decimal.slog()
         if (slog.gte(1e6)) return "F" + format(slog.floor())
         else return Decimal.pow(10, slog.sub(slog.floor())).toStringWithDecimalPlaces(3) + "F" + commaFormat(slog.floor(), 0)
