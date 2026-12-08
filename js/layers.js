@@ -3,10 +3,12 @@ addLayer("p", {
     name: "prestige",
     symbol: "P",
     position: 0,
-    startData() { return {
-        unlocked: true,
-        points: new Decimal(0),
-    }},
+    startData() {
+        return {
+            unlocked: true,
+            points: new Decimal(0),
+        }
+    },
     color: "#4BDC13",
     requires: new Decimal(10),
     resource: "prestige points",
@@ -17,6 +19,7 @@ addLayer("p", {
     gainMult() {
         let mult = new Decimal(1)
         if (hasUpgrade('p', 13)) mult = mult.times(upgradeEffect('p', 13))
+        if (hasUpgrade('p', 14)) mult = mult.times(5)
         if (hasUpgrade('b', 12)) mult = mult.times(1e6)
         if (hasUpgrade('g', 12)) mult = mult.times(1e30)
         return mult
@@ -26,7 +29,7 @@ addLayer("p", {
     },
     row: 0,
     hotkeys: [
-        {key: "p", description: "P: Reset for prestige points", onPress(){ if (canReset(this.layer)) doReset(this.layer) }},
+        { key: "p", description: "P: Reset for prestige points", onPress() { if (canReset(this.layer)) doReset(this.layer) } },
     ],
     layerShown() { return true },
     passiveGeneration() {
@@ -56,6 +59,20 @@ addLayer("p", {
             },
             effectDisplay() { return format(upgradeEffect(this.layer, this.id)) + "x" },
         },
+        14: {
+            title: "Coin Momentum",
+            description: "Boost Coins based on your current Coins, and multiply prestige points by 5x.",
+            cost: new Decimal(150),
+            effect() {
+                return player.points.add(1).pow(0.15)
+            },
+            effectDisplay() { return format(upgradeEffect(this.layer, this.id)) + "x" },
+        },
+        15: {
+            title: "Golden Exponent",
+            description: "Raise Coin gain to ^1.08 to reach Boosters much faster.",
+            cost: new Decimal(1500),
+        },
     },
     challenges: {
         11: {
@@ -73,12 +90,14 @@ addLayer("b", {
     name: "boosters",
     symbol: "B",
     position: 0,
-    startData() { return {
-        unlocked: false,
-        points: new Decimal(0),
-    }},
+    startData() {
+        return {
+            unlocked: false,
+            points: new Decimal(0),
+        }
+    },
     color: "#3B82F6",
-    requires: new Decimal(1e9), // 1.00 B Coins
+    requires: new Decimal(1e9),
     resource: "boosters",
     baseResource: "Coins",
     baseAmount() { return player.points },
@@ -102,7 +121,7 @@ addLayer("b", {
     },
     row: 1,
     hotkeys: [
-        {key: "b", description: "B: Reset for boosters", onPress(){ if (canReset(this.layer)) doReset(this.layer) }},
+        { key: "b", description: "B: Reset for boosters", onPress() { if (canReset(this.layer)) doReset(this.layer) } },
     ],
     layerShown() { return player.p.unlocked || player.b.unlocked },
     upgrades: {
@@ -129,8 +148,8 @@ addLayer("b", {
     challenges: {
         11: {
             name: "Taxation",
-            challengeDescription: "Coin gain is divided by 1.00 Qa (1e15).",
-            goalDescription: "1.00 Oc Coins (1e27)",
+            challengeDescription: "Coin gain is divided by 1.00 Qa.",
+            goalDescription: "1.00 Oc Coins",
             canComplete() { return player.points.gte(1e27) },
             rewardDescription: "Raise Coin gain to ^1.1.",
         },
@@ -142,12 +161,14 @@ addLayer("g", {
     name: "galaxies",
     symbol: "G",
     position: 0,
-    startData() { return {
-        unlocked: false,
-        points: new Decimal(0),
-    }},
+    startData() {
+        return {
+            unlocked: false,
+            points: new Decimal(0),
+        }
+    },
     color: "#A855F7",
-    requires: new Decimal("1e90"), // 1.00 NoVg Coins
+    requires: new Decimal("1e90"),
     resource: "galaxies",
     baseResource: "Coins",
     baseAmount() { return player.points },
@@ -170,18 +191,18 @@ addLayer("g", {
     },
     row: 2,
     hotkeys: [
-        {key: "g", description: "G: Reset for galaxies", onPress(){ if (canReset(this.layer)) doReset(this.layer) }},
+        { key: "g", description: "G: Reset for galaxies", onPress() { if (canReset(this.layer)) doReset(this.layer) } },
     ],
     layerShown() { return player.b.unlocked || player.g.unlocked },
     upgrades: {
         11: {
             title: "Cosmic Mint",
-            description: "Multiply Coin gain by 1.00 Spg (1e25).",
+            description: "Multiply Coin gain by 10.00 Sp.",
             cost: new Decimal(1),
         },
         12: {
             title: "Hyper Acceleration",
-            description: "Multiply prestige points by 1.00 No (1e30) and reduce booster cost.",
+            description: "Multiply prestige points by 1.00 No and reduce booster cost.",
             cost: new Decimal(50),
         },
         13: {
@@ -198,7 +219,7 @@ addLayer("g", {
         11: {
             name: "Singularity",
             challengeDescription: "Coin gain is raised to ^0.25.",
-            goalDescription: "1.00 TCe Coins (1e312)",
+            goalDescription: "1.00 TCe Coins",
             canComplete() { return player.points.gte("1e312") },
             rewardDescription: "Raise Coin gain to ^1.15 to reach 10 QaVgCe!",
         },
