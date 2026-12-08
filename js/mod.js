@@ -1,8 +1,8 @@
 let modInfo = {
-	name: "The Minecraft Tree",
-	id: "the-minecraft-tree-v2",
+	name: "The Galactic Tree",
+	id: "the-galactic-tree-v1",
 	author: "Doomsday690",
-	pointsName: "XP",
+	pointsName: "Starlight",
 	modFiles: ["layers.js", "tree.js"],
 
 	discordName: "",
@@ -12,26 +12,17 @@ let modInfo = {
 }
 
 let VERSION = {
-	num: "2.2",
-	name: "The 6-Layer Expansion",
+	num: "1.0",
+	name: "Cosmic Genesis",
 }
 
 let changelog = `<h1>Changelog:</h1><br>
-	<h3>v2.2</h3><br>
-		- Added live digit-to-height conversion display (1 digit = 1 cm).<br><br>
-	<h3>v2.1</h3><br>
-		- Fixed startup crash and polished Minecraft theme.<br>
-		- Added extra challenge XP rewards.<br><br>
-	<h3>v2.0</h3><br>
-		- Expanded to 6 total layers.<br>
-		- Rebalanced Food Eaten so progression feels smoother.<br>
-		- Raised Endgame to 1.00 Mi (10^3,003) XP.<br><br>
 	<h3>v1.0</h3><br>
-		- Added Mobs Killed, Food Eaten, and Nights Passed.<br>
-		- Added Kill the Warden and Slay the Ender Dragon challenges.<br>
-		- Endgame: 1e76 XP.`
+		- Launched The Galactic Tree with 6 cosmic layers (ST, PL, GX, CL, UN, MV).<br>
+		- Added 12 Achievements and 3 Cosmic Challenges.<br>
+		- Continuous Standard notation up to 1.00 Ast' Starlight!`
 
-let winText = `Congratulations! You reached 1.00 Mi (10^3,003) XP and mastered The Minecraft Tree!`
+let winText = `Congratulations! You reached 1.00 Ast' Starlight and mastered The Galactic Tree!`
 
 var doNotCallTheseFunctionsEveryTick = ["blowUpEverything"]
 
@@ -48,43 +39,51 @@ function getPointGen() {
 		return new Decimal(0)
 
 	let gain = new Decimal(1)
-	if (player.MK && hasUpgrade('MK', 11)) gain = gain.times(3)
-	if (player.MK && hasUpgrade('MK', 12)) gain = gain.times(upgradeEffect('MK', 12))
-	if (player.MK && hasChallenge('MK', 11)) gain = gain.times(5)
-	if (player.FE && hasUpgrade('FE', 12)) gain = gain.times(15)
-	if (player.NP && hasUpgrade('NP', 12)) gain = gain.times(upgradeEffect('NP', 12))
-	if (player.NP && hasChallenge('NP', 11)) gain = gain.times(1e15)
+	if (player.ST && hasUpgrade('ST', 11)) gain = gain.times(3)
+	if (player.ST && hasUpgrade('ST', 12)) gain = gain.times(upgradeEffect('ST', 12))
+	if (player.ST && hasUpgrade('ST', 14)) gain = gain.pow(1.15)
+	if (player.ST && hasChallenge('ST', 11)) gain = gain.times(10)
 
-	if (player.L4 && hasUpgrade('L4', 11)) gain = gain.times(upgradeEffect('L4', 11))
-	if (player.L5 && hasUpgrade('L5', 11)) gain = gain.times(upgradeEffect('L5', 11))
-	if (player.L5 && hasChallenge('L5', 11)) gain = gain.times(1e25)
-	if (player.L6 && hasUpgrade('L6', 11)) gain = gain.pow(upgradeEffect('L6', 11))
+	if (player.PL && hasUpgrade('PL', 12)) gain = gain.times(25)
+	if (player.PL && hasUpgrade('PL', 13)) gain = gain.times(upgradeEffect('PL', 13))
 
-	if (player.MK && inChallenge('MK', 11)) gain = gain.pow(0.4)
-	if (player.NP && inChallenge('NP', 11)) gain = gain.pow(0.25)
+	if (player.GX && hasUpgrade('GX', 12)) gain = gain.times(upgradeEffect('GX', 12))
+	if (player.GX && hasChallenge('GX', 11)) gain = gain.times(1e18)
+
+	if (player.CL && hasUpgrade('CL', 11)) gain = gain.times(upgradeEffect('CL', 11))
+	if (player.UN && hasUpgrade('UN', 11)) gain = gain.times(upgradeEffect('UN', 11))
+
+	if (player.MV && hasUpgrade('MV', 11)) gain = gain.pow(upgradeEffect('MV', 11))
+	if (player.MV && hasUpgrade('MV', 12)) gain = Decimal.pow(10, gain.max(10).log10().pow(upgradeEffect('MV', 12)))
+	if (player.MV && hasUpgrade('MV', 13)) gain = Decimal.fromComponents(1, Math.min(gain.layer + 1, 20), Math.max(gain.mag, 10))
+
+	if (player.ST && inChallenge('ST', 11)) gain = gain.pow(0.45)
+	if (player.GX && inChallenge('GX', 11)) gain = gain.pow(0.3)
 	return gain
 }
 
 function addedPlayerData() { return {
 }}
 
-function getHeightText() {
-	let cm = player.points.lt(1) ? new Decimal(1) : new Decimal(player.points.log10()).floor().add(1)
-	let digitLabel = " (" + commaFormat(cm, 0) + (cm.eq(1) ? " digit)" : " digits)")
-	if (cm.lt(100)) return format(cm) + " centimeters tall" + digitLabel
-	let meters = cm.div(100)
-	if (meters.lt(1000)) return format(meters) + " meters tall" + digitLabel
-	let km = meters.div(1000)
-	return format(km) + " kilometers tall" + digitLabel
+function getCosmicScaleText() {
+	let ly = player.points.lt(1) ? new Decimal(1) : new Decimal(player.points.log10()).floor().add(1)
+	let digitLabel = " (" + formatWhole(ly) + (ly.eq(1) ? " digit)" : " digits)")
+	if (ly.lt(1000)) return format(ly) + " light-years wide" + digitLabel
+	let kly = ly.div(1000)
+	if (kly.lt(1000)) return format(kly) + " thousand light-years wide" + digitLabel
+	let mly = kly.div(1000)
+	if (mly.lt(93000)) return format(mly) + " million light-years wide" + digitLabel
+	let universes = mly.div(93000)
+	return format(universes) + " observable universes wide" + digitLabel
 }
 
 var displayThings = [
-	"Endgame: 1.00 Mi (10^3,003) XP",
-	function() { return "This current number of XP equals: " + getHeightText() }
+	function() { return "Endgame: 1.00 Ast' Starlight" },
+	function() { return "Your Starlight spans: " + getCosmicScaleText() }
 ]
 
 function isEndgame() {
-	return player.points.gte(new Decimal("1e3003"))
+	return player.points.gte(Decimal.fromComponents(1, 3, 3e15))
 }
 
 var backgroundStyle = {
