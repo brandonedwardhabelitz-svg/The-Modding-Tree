@@ -21,6 +21,84 @@ const STANDARD_TIER3 = [
     "Lun'", "Ferm'", "Jov'", "Sol'", "Bet'", "Gloc'", "Gax'", "Sup'", "Vers'", "Mult'"
 ];
 
+const HYPER_PREFIXES = [
+    // Phase 1: e1e100 to e1e1e1000 (Double-Cluster Compound Names)
+    "VexKroT'MalZuQ",
+    "NyxVorP'KelDraM",
+    "KryZelB'TorVunX",
+    "ZyrThaK'MorFenL",
+    "QorVelG'SarPloN",
+    "PhxDraW'JorKuvB",
+    "DraxHelR'VunTepS",
+    "MyrSolV'KexDroF",
+    "LuxFenT'ZorMalK",
+    "AetKorZ'PelVexD",
+    "ChrVunL'DaxTorG",
+    "EonZelM'KroFenP",
+    "VoiTraN'SelVurK",
+    "NulKexP'VorZanT",
+    "AbyDorS'MelKriV",
+    "ChaVenR'TorZelQ",
+    "NoxFelT'KruVanM",
+    "ZenTorV'PelKroS",
+
+    // Phase 2: 1F5 to 1F100 (Triple-Cluster Escalation)
+    "ArcMelK^VorZinP~KelTruN",
+    "CelVorD*KelTruN#SarVexL",
+    "NebKroF~SarVexL@TorPloK",
+    "QuaZelG#TorPloK$FenKuvR",
+    "PulTraH@FenKuvR%DaxTepM",
+    "MagVunJ$DaxTepM&ZorDroS",
+    "SynKexL%ZorDroS!PelMalV",
+    "FluxDorM&PelMalV?KroVexT",
+    "VorFelN!KroVexT+SarTorK",
+    "RiftVenP?SarTorK=MelFenL",
+    "WarpTorQ+MelFenL/VorZanP",
+    "ApexMelR=VorZanP|KelKriM",
+    "ParaVorS/KelKriM:TorZelQ",
+    "MetaKroT|TorZelQ;KruVanS",
+    "OmniZelV:KruVanS_PelKroD",
+    "InfiTraW;PelKroD-VorZinF",
+    "UltiVunX_VorZinF^KelTruG",
+    "FinKexZ-KelTruG*DaxTepH",
+
+    // Phase 3: F100 to F1e15 (Quad-Cluster Symbol Storms)
+    "KroVexM^ZelTorP*FenKuvS~DaxPloR#MorZanV",
+    "VunDraK*PelMalT~KorVexW#ZelTruY$SarFenB",
+    "ZelMorN~VorZanQ#TraKuvZ$MelDroC%KelTorF",
+    "ThaPelR#KruVanS$VoiTepA%DaxKriE&VorMalH",
+    "VelSarT$PelKroV%NulZelD&ChaVunG!TorZanJ",
+    "DraVorW%VorZinX&AbyFenF!NoxTruH?MelKuvL",
+    "HelKroY&KelTruZ!ChaTorH?ZenVexJ+PelDroN",
+    "SolZelB!SarVexC?NoxKuvJ+ArcZanL=VorPloP",
+    "FenTraD?TorPloF+ZenFenL=CelKriN/KelZelR",
+    "KorVunF+FenKuvH=ArcMalN/NebTruP|SarTorT",
+    "VunKexH=DaxTepJ/CelZanP|QuaVexR:TorKuvV",
+    "ZelDorJ/ZorDroL|NebKriR:PulPloT;FenZanX",
+    "TraVenL|PelMalN:QuaTruT;MagKuvV_DaxKriZ",
+    "KexFelN:KroVexP;PulVexV_SynTepX-ZorTruB",
+    "DorTorP;SarTorR_MagPloX-FluxDroZ^PelZanD",
+    "VenMelR_MelFenT-FluxKuvZ^VorMalB*KroKriF",
+
+    // Phase 4: F1e15 to F1e308 (Ultra-Long Hyper-Chains)
+    "ArcKroVexM^ZelTorP*FenKuvS~DaxPloR#MorZanV@KelTruN$SarVexL",
+    "CelVunDraK*PelMalT~KorVexW#ZelTruY$SarFenB%TorPloK&FenKuvR",
+    "NebZelMorN~VorZanQ#TraKuvZ$MelDroC%KelTorF&DaxTepM!ZorDroS",
+    "QuaThaPelR#KruVanS$VoiTepA%DaxKriE&VorMalH!PelMalV?KroVexT",
+    "PulVelSarT$PelKroV%NulZelD&ChaVunG!TorZanJ?SarTorK+MelFenL",
+    "MagDraVorW%VorZinX&AbyFenF!NoxTruH?MelKuvL+VorZanP=KelKriM",
+    "SynHelKroY&KelTruZ!ChaTorH?ZenVexJ+PelDroN=TorZelQ/KruVanS",
+    "FluxSolZelB!SarVexC?NoxKuvJ+ArcZanL=VorPloP/PelKroD|VorZinF",
+    "VorFenTraD?TorPloF+ZenFenL=CelKriN/KelZelR|KelTruG:DaxTepH",
+    "RiftKorVunF+FenKuvH=ArcMalN/NebTruP|SarTorT:ZorDroJ;PelMalL",
+    "WarpVunKexH=DaxTepJ/CelZanP|QuaVexR:TorKuvV;KroVexN_SarTorP",
+    "ApexZelDorJ/ZorDroL|NebKriR:PulPloT;FenZanX_MelFenR-VorZanT",
+    "ParaTraVenL|PelMalN:QuaTruT;MagKuvV_DaxKriZ-KelKriV^TorZelX",
+    "MetaKexFelN:KroVexP;PulVexV_SynTepX-ZorTruB^KruVanZ*PelKroB",
+    "OmniDorTorP;SarTorR_MagPloX-FluxDroZ^PelZanD*VorZinD~KelTruF",
+    "UltiVenMelR_MelFenT-FluxKuvZ^VorMalB*KroKriF~DaxTepF#ZorDroH"
+];
+
 function exponentialFormat(num, precision, mantissa = true) {
     let e = new Decimal(num.log10()).floor()
     let m = num.div(Decimal.pow(10, e))
@@ -89,6 +167,31 @@ function standardTier2(t) {
     return parts.join("-")
 }
 
+function getHyperPrefix(decimal) {
+    let slog = decimal.slog().toNumber()
+    let minSlog = 3.301 // e1e100
+    let maxSlog = 308   // F1e308
+    if (slog < minSlog) return ""
+    let progress = Math.min(1, Math.max(0, (slog - minSlog) / (maxSlog - minSlog)))
+    let curved = Math.pow(progress, 0.35)
+    let index = Math.min(HYPER_PREFIXES.length - 1, Math.floor(curved * HYPER_PREFIXES.length))
+    return HYPER_PREFIXES[index]
+}
+
+function hyperFormat(decimal, precision) {
+    let prefix = getHyperPrefix(decimal)
+    let slog = decimal.slog()
+    let floorSlog = slog.floor()
+    let mantissa = Decimal.pow(10, slog.sub(floorSlog))
+    if (Number(mantissa.toStringWithDecimalPlaces(precision)) >= 10) {
+        mantissa = new Decimal(1)
+        floorSlog = floorSlog.add(1)
+    }
+    let towerHeight = floorSlog.gte(10000)
+        ? commaFormat(floorSlog, 0)
+        : floorSlog.toStringWithDecimalPlaces(0)
+    return mantissa.toStringWithDecimalPlaces(precision) + " " + prefix + " (F" + towerHeight + ")"
+}
 function standardFormat(decimal, precision) {
     let shortNames = ["", "K", "M", "B", "T", "Qa", "Qi", "Sx", "Sp", "Oc", "No"]
     let e = decimal.log10().floor()
@@ -140,7 +243,7 @@ function standardFormat(decimal, precision) {
         }
     }
 
-    // Tier 3 suffixes (Kla', Mga', Gig', etc. starting at tier >= 1e303)
+    // Tier 3 suffixes (Kla', Mga', Gig', etc. starting at tier >= 1e303 up to 1e1e100)
     let t3Index = logTier.sub(300).div(3).floor().toNumber()
     if (t3Index >= 1 && t3Index < STANDARD_TIER3.length) {
         let base = Decimal.pow(1000, t3Index + 100)
@@ -170,15 +273,22 @@ function format(decimal, precision = 2, small) {
     }
     if (decimal.sign < 0) return "-" + format(decimal.neg(), precision, small)
     if (decimal.mag == Number.POSITIVE_INFINITY) return "Infinity"
-    if (decimal.gte("eeee1000")) {
+
+    // Hyper-Tower Custom Prefixes (e1e100 up to F1e308)
+    if (decimal.gte("1e1e100") && decimal.lte("F1e308")) {
+        return hyperFormat(decimal, precision)
+    }
+
+    // Beyond F1e308 fallback
+    if (decimal.gt("F1e308")) {
         var slog = decimal.slog()
         if (slog.gte(1e6)) return "F" + format(slog.floor())
         else return Decimal.pow(10, slog.sub(slog.floor())).toStringWithDecimalPlaces(3) + "F" + commaFormat(slog.floor(), 0)
     }
-    else if (decimal.gte(1e3) && decimal.lt("1e1e360")) return standardFormat(decimal, precision)
-    else if (decimal.gte(1e3)) return exponentialFormat(decimal, precision)
-    else if (decimal.gte(0.0001) || !small) return regularFormat(decimal, precision)
-    else if (decimal.eq(0)) return (0).toFixed(precision)
+
+    if (decimal.gte(1e3)) return standardFormat(decimal, precision)
+    if (decimal.gte(0.0001) || !small) return regularFormat(decimal, precision)
+    if (decimal.eq(0)) return (0).toFixed(precision)
 
     decimal = invertOOM(decimal)
     let val = ""
