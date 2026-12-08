@@ -1,5 +1,5 @@
 function exponentialFormat(num, precision, mantissa = true) {
-    let e = num.log10().floor()
+    let e = new Decimal(num.log10()).floor()
     let m = num.div(Decimal.pow(10, e))
     if (m.toStringWithDecimalPlaces(precision) == 10) {
         m = decimalOne
@@ -81,7 +81,7 @@ function standardTier2(t) {
 
 function standardFormat(decimal, precision) {
     let shortNames = ["", "K", "M", "B", "T", "Qa", "Qi", "Sx", "Sp", "Oc", "No"]
-    let e = decimal.log10().floor()
+    let e = new Decimal(decimal.log10()).floor()
     let tier = e.div(3).floor()
     if (tier.lt(11)) {
         let mantissa = decimal.div(Decimal.pow(10, tier.mul(3)))
@@ -93,6 +93,7 @@ function standardFormat(decimal, precision) {
             return mantissa.toStringWithDecimalPlaces(precision) + " " + shortNames[tier.toNumber()]
         }
     }
+    let logTier = new Decimal(tier.log10()).floor()
     if (tier.lt(1e303)) {
         if (tier.lt(1e12)) {
             let mantissa = decimal.div(Decimal.pow(10, tier.mul(3)))
@@ -117,7 +118,6 @@ function standardFormat(decimal, precision) {
             "Enc", "UEnc", "DEnc", "TEnc", "QaEnc", "QiEnc", "SxEnc", "SpEnc", "OcEnc", "NoEnc",
             "Hc"
         ]
-        let logTier = tier.log10().floor()
         let exp3 = logTier.div(3).floor().toNumber()
         let lead = tier.div(Decimal.pow(1000, exp3)).floor().toNumber()
         let subExp3 = exp3 - 1
@@ -136,7 +136,6 @@ function standardFormat(decimal, precision) {
         "", "Kla'", "Mga'", "Gig'", "Ter'", "Pet'", "Exa'", "Zet'", "Yot'", "Ast'",
         "Lun'", "Ferm'", "Jov'", "Sol'", "Bet'", "Gloc'", "Gax'", "Sup'", "Vers'", "Mult'"
     ]
-    let logTier = tier.log10().floor()
     let t3Index = logTier.div(3).floor().toNumber()
     if (t3Index < tier3Names.length) {
         let base = Decimal.pow(1000, t3Index)
@@ -213,7 +212,7 @@ function formatSmall(x, precision = 2) {
 }
 
 function invertOOM(x) {
-    let e = x.log10().ceil()
+    let e = new Decimal(x.log10()).ceil()
     let m = x.div(Decimal.pow(10, e))
     e = e.neg()
     x = new Decimal(10).pow(e).times(m)
