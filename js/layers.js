@@ -78,8 +78,8 @@ addLayer("p", {
         11: {
             name: "Sluggish Mint",
             challengeDescription: "Coin gain is raised to ^0.5.",
-            goalDescription: "1.00 M Coins",
-            canComplete() { return player.points.gte(1e6) },
+            goalDescription: "25.00 K Coins",
+            canComplete() { return player.points.gte(25000) },
             rewardDescription: "Multiply Coin gain by 100x.",
         },
     },
