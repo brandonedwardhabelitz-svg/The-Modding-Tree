@@ -33,7 +33,15 @@ addLayer("p", {
     ],
     layerShown() { return true },
     passiveGeneration() {
-        return hasUpgrade('b', 13) ? 1 : 0
+        return (hasUpgrade('b', 13) || hasMilestone('a', 0)) ? 1 : 0
+    },
+    autoUpgrade() {
+        return hasMilestone('a', 0)
+    },
+    doReset(resettingLayer) {
+        let keep = []
+        if (hasMilestone('a', 2)) keep.push("challenges")
+        if (layers[resettingLayer].row > this.row) layerDataReset("p", keep)
     },
     upgrades: {
         11: {
@@ -124,6 +132,25 @@ addLayer("b", {
         { key: "b", description: "B: Reset for boosters", onPress() { if (canReset(this.layer)) doReset(this.layer) } },
     ],
     layerShown() { return player.p.unlocked || player.b.unlocked },
+    autoPrestige() {
+        return hasMilestone('a', 1)
+    },
+    resetsNothing() {
+        return hasMilestone('a', 1)
+    },
+    autoUpgrade() {
+        return hasMilestone('a', 0)
+    },
+    update(diff) {
+        if (hasMilestone('a', 1) && player.b.unlocked) {
+            player.b.points = player.b.points.add(new Decimal(1).times(diff))
+        }
+    },
+    doReset(resettingLayer) {
+        let keep = []
+        if (hasMilestone('a', 2)) keep.push("challenges")
+        if (layers[resettingLayer].row > this.row) layerDataReset("b", keep)
+    },
     upgrades: {
         11: {
             title: "Booster Power",
@@ -155,7 +182,6 @@ addLayer("b", {
         },
     },
 })
-
 // LAYER 3: GALAXIES (Row 2)
 addLayer("g", {
     name: "galaxies",
@@ -194,6 +220,17 @@ addLayer("g", {
         { key: "g", description: "G: Reset for galaxies", onPress() { if (canReset(this.layer)) doReset(this.layer) } },
     ],
     layerShown() { return player.b.unlocked || player.g.unlocked },
+    passiveGeneration() {
+        return hasMilestone('a', 2) ? 1 : 0
+    },
+    autoUpgrade() {
+        return hasMilestone('a', 0)
+    },
+    doReset(resettingLayer) {
+        let keep = []
+        if (hasMilestone('a', 2)) keep.push("challenges")
+        if (layers[resettingLayer].row > this.row) layerDataReset("g", keep)
+    },
     upgrades: {
         11: {
             title: "Cosmic Mint",
@@ -225,6 +262,7 @@ addLayer("g", {
         },
     },
 })
+
 // LAYER 4: AUTOMATION (Row 3)
 addLayer("a", {
     name: "automation",
@@ -237,7 +275,7 @@ addLayer("a", {
         }
     },
     color: "#F59E0B",
-    requires: new Decimal("1e376"), // 10.00 QaVgCe Coins
+    requires: new Decimal("1e376"),
     resource: "automators",
     baseResource: "Coins",
     baseAmount() { return player.points },
@@ -253,7 +291,6 @@ addLayer("a", {
     gainMult() {
         let mult = new Decimal(1)
         if (hasUpgrade('a', 13)) mult = mult.times(upgradeEffect('a', 13))
-        if (hasUpgrade('a', 17)) mult = mult.times(upgradeEffect('a', 17))
         if (hasUpgrade('a', 24)) mult = mult.times(upgradeEffect('a', 24))
         return mult
     },
@@ -272,12 +309,12 @@ addLayer("a", {
     milestones: {
         0: {
             requirementDescription: "1 Automator",
-            effectDescription: "Automatically buy all Prestige, Booster, and Galaxy upgrades.",
+            effectDescription: "Generate 100% of Prestige Points/sec and auto-buy all Prestige, Booster, and Galaxy upgrades.",
             done() { return player.a.points.gte(1) },
         },
         1: {
             requirementDescription: "3 Automators",
-            effectDescription: "Automatically buy Boosters, and Booster resets no longer reset anything.",
+            effectDescription: "Auto-buy Boosters, passively generate +1 Booster/sec, and Booster resets nothing.",
             done() { return player.a.points.gte(3) },
         },
         2: {
@@ -289,7 +326,7 @@ addLayer("a", {
     upgrades: {
         11: {
             title: "Overclocked Mint",
-            description: "Multiply Coin gain by 1.00 NoVgCe (1e390).",
+            description: "Multiply Coin gain by 1.00 NoVgCe.",
             cost: new Decimal(1),
         },
         12: {
