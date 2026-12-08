@@ -225,3 +225,133 @@ addLayer("g", {
         },
     },
 })
+// LAYER 4: AUTOMATION (Row 3)
+addLayer("a", {
+    name: "automation",
+    symbol: "A",
+    position: 0,
+    startData() {
+        return {
+            unlocked: false,
+            points: new Decimal(0),
+        }
+    },
+    color: "#F59E0B",
+    requires: new Decimal("1e376"), // 10.00 QaVgCe Coins
+    resource: "automators",
+    baseResource: "Coins",
+    baseAmount() { return player.points },
+    type: "normal",
+    exponent: 0.05,
+    branches: ["g"],
+    effect() {
+        return player[this.layer].points.add(1).pow(40)
+    },
+    effectDescription() {
+        return "multiplying Coin gain by " + format(tmp[this.layer].effect) + "x"
+    },
+    gainMult() {
+        let mult = new Decimal(1)
+        if (hasUpgrade('a', 13)) mult = mult.times(upgradeEffect('a', 13))
+        if (hasUpgrade('a', 17)) mult = mult.times(upgradeEffect('a', 17))
+        if (hasUpgrade('a', 24)) mult = mult.times(upgradeEffect('a', 24))
+        return mult
+    },
+    gainExp() {
+        let exp = new Decimal(1)
+        if (hasUpgrade('a', 25)) exp = exp.times(1.25)
+        return exp
+    },
+    row: 3,
+    hotkeys: [
+        { key: "a", description: "A: Reset for automators", onPress() { if (canReset(this.layer)) doReset(this.layer) } },
+    ],
+    layerShown() { return player.g.unlocked || player.a.unlocked },
+    autoUpgrade() { return hasUpgrade('a', 21) },
+    passiveGeneration() { return hasUpgrade('a', 23) ? 1 : 0 },
+    milestones: {
+        0: {
+            requirementDescription: "1 Automator",
+            effectDescription: "Automatically buy all Prestige, Booster, and Galaxy upgrades.",
+            done() { return player.a.points.gte(1) },
+        },
+        1: {
+            requirementDescription: "3 Automators",
+            effectDescription: "Automatically buy Boosters, and Booster resets no longer reset anything.",
+            done() { return player.a.points.gte(3) },
+        },
+        2: {
+            requirementDescription: "10 Automators",
+            effectDescription: "Generate 100% of Galaxies per second and keep all Challenge completions on reset.",
+            done() { return player.a.points.gte(10) },
+        },
+    },
+    upgrades: {
+        11: {
+            title: "Overclocked Mint",
+            description: "Multiply Coin gain by 1.00 NoVgCe (1e390).",
+            cost: new Decimal(1),
+        },
+        12: {
+            title: "Self-Sustaining Loop",
+            description: "Boost Coins based on total Automators.",
+            cost: new Decimal(2),
+            effect() {
+                return player.a.points.add(1).pow(65)
+            },
+            effectDisplay() { return format(upgradeEffect(this.layer, this.id)) + "x" },
+        },
+        13: {
+            title: "Factory Replication",
+            description: "Boost Automator gain based on Galaxies.",
+            cost: new Decimal(5),
+            effect() {
+                return player.g.points.add(1).pow(0.15)
+            },
+            effectDisplay() { return format(upgradeEffect(this.layer, this.id)) + "x" },
+        },
+        14: {
+            title: "Exponential Assembly",
+            description: "Raise Coin gain to ^1.12.",
+            cost: new Decimal(25),
+        },
+        15: {
+            title: "Booster Singularity",
+            description: "Boost Coins based on total Boosters.",
+            cost: new Decimal(250),
+            effect() {
+                return Decimal.pow("1e15", player.b.points)
+            },
+            effectDisplay() { return format(upgradeEffect(this.layer, this.id)) + "x" },
+        },
+        21: {
+            title: "Self-Upgrading Core",
+            description: "Automatically purchase Automation upgrades.",
+            cost: new Decimal(5000),
+        },
+        22: {
+            title: "Tier-2 Accelerator",
+            description: "Raise Coin gain to ^1.20.",
+            cost: new Decimal(1e6),
+        },
+        23: {
+            title: "Perpetual Motion",
+            description: "Generate 100% of Automators per second.",
+            cost: new Decimal(1e10),
+        },
+        24: {
+            title: "Hyper-Inflation",
+            description: "Boost Automators based on Coins.",
+            cost: new Decimal(1e18),
+            effect() {
+                return player.points.add(1).log10().add(1).pow(4)
+            },
+            effectDisplay() { return format(upgradeEffect(this.layer, this.id)) + "x" },
+        },
+        25: {
+            title: "Illion Transcendence",
+            description: "Raise Automator gain to ^1.25 and Coin gain to ^1.35.",
+            cost: new Decimal(1e35),
+        },
+    },
+})
