@@ -1,3 +1,6 @@
+const decimalZero = new Decimal(0);
+const decimalOne = new Decimal(1);
+
 const STANDARD_ONES = ["", "U", "D", "T", "Qa", "Qi", "Sx", "Sp", "Oc", "No"];
 const STANDARD_TENS = ["", "Dc", "Vg", "Tg", "Qag", "Qig", "Sxg", "Spg", "Ocg", "Ng"];
 const STANDARD_HUNDREDS = ["", "Ce", "Dn", "Tc", "Qe", "Qu", "Sc", "So", "Oe", "Ne"];
@@ -103,7 +106,7 @@ function exponentialFormat(num, precision, mantissa = true) {
     let e = new Decimal(num.log10()).floor()
     let m = num.div(Decimal.pow(10, e))
     if (Number(m.toStringWithDecimalPlaces(precision)) >= 10) {
-        m = new Decimal(1)
+        m = decimalOne
         e = e.add(1)
     }
     e = (e.gte(1e9) ? format(e, 3) : (e.gte(10000) ? commaFormat(e, 0) : e.toStringWithDecimalPlaces(0)))
@@ -135,7 +138,7 @@ function fixValue(x, y = 0) {
 
 function sumValues(x) {
     x = Object.values(x)
-    if (!x[0]) return new Decimal(0)
+    if (!x[0]) return decimalZero
     return x.reduce((a, b) => Decimal.add(a, b))
 }
 
@@ -167,24 +170,24 @@ function standardTier2(t) {
     return parts.join("-")
 }
 
-function getHyperPrefix(decimal) {
-    let slog = decimal.slog().toNumber()
+function getHyperPrefix(slogNum) {
     let minSlog = 3.301 // e1e100
     let maxSlog = 308   // F1e308
-    if (slog < minSlog) return ""
-    let progress = Math.min(1, Math.max(0, (slog - minSlog) / (maxSlog - minSlog)))
+    if (slogNum < minSlog) return ""
+    let progress = Math.min(1, Math.max(0, (slogNum - minSlog) / (maxSlog - minSlog)))
     let curved = Math.pow(progress, 0.35)
     let index = Math.min(HYPER_PREFIXES.length - 1, Math.floor(curved * HYPER_PREFIXES.length))
     return HYPER_PREFIXES[index]
 }
 
 function hyperFormat(decimal, precision) {
-    let prefix = getHyperPrefix(decimal)
-    let slog = decimal.slog()
+    let slog = new Decimal(decimal.slog())
+    let slogNum = slog.toNumber()
+    let prefix = getHyperPrefix(slogNum)
     let floorSlog = slog.floor()
     let mantissa = Decimal.pow(10, slog.sub(floorSlog))
     if (Number(mantissa.toStringWithDecimalPlaces(precision)) >= 10) {
-        mantissa = new Decimal(1)
+        mantissa = decimalOne
         floorSlog = floorSlog.add(1)
     }
     let towerHeight = floorSlog.gte(10000)
@@ -194,14 +197,14 @@ function hyperFormat(decimal, precision) {
 }
 function standardFormat(decimal, precision) {
     let shortNames = ["", "K", "M", "B", "T", "Qa", "Qi", "Sx", "Sp", "Oc", "No"]
-    let e = decimal.log10().floor()
+    let e = new Decimal(decimal.log10()).floor()
     let tier = e.div(3).floor()
 
     // Up to 999.99 No (tier < 11)
     if (tier.lt(11)) {
         let mantissa = decimal.div(Decimal.pow(10, tier.mul(3)))
         if (Number(mantissa.toStringWithDecimalPlaces(precision)) >= 1000) {
-            mantissa = new Decimal(1)
+            mantissa = decimalOne
             tier = tier.add(1)
         }
         if (tier.lt(11)) {
@@ -213,7 +216,7 @@ function standardFormat(decimal, precision) {
     if (tier.lt(1e12)) {
         let mantissa = decimal.div(Decimal.pow(10, tier.mul(3)))
         if (Number(mantissa.toStringWithDecimalPlaces(precision)) >= 1000) {
-            mantissa = new Decimal(1)
+            mantissa = decimalOne
             tier = tier.add(1)
         }
         if (tier.lt(1e12)) {
@@ -223,7 +226,7 @@ function standardFormat(decimal, precision) {
 
     // Tier 2 big suffixes (10^(3e12) up to 10^(3e303))
     let adjTier = tier.sub(1)
-    let logTier = adjTier.log10().floor()
+    let logTier = new Decimal(adjTier.log10()).floor()
 
     if (adjTier.lt("1e303")) {
         let exp3 = logTier.div(3).floor().toNumber()
@@ -274,17 +277,17 @@ function format(decimal, precision = 2, small) {
     if (decimal.sign < 0) return "-" + format(decimal.neg(), precision, small)
     if (decimal.mag == Number.POSITIVE_INFINITY) return "Infinity"
 
-    // Safe slog() check for e1e100 (slog >= 3.301) up to F1e308 (slog <= 308)
-    let slogVal = decimal.slog().toNumber()
-    if (slogVal >= 3.301 && slogVal <= 308) {
-        return hyperFormat(decimal, precision)
-    }
-
-    // Beyond F1e308 fallback
-    if (slogVal > 308) {
-        var slog = decimal.slog()
-        if (slog.gte(1e6)) return "F" + format(slog.floor())
-        else return Decimal.pow(10, slog.sub(slog.floor())).toStringWithDecimalPlaces(3) + "F" + commaFormat(slog.floor(), 0)
+    // Only run slog() when decimal is already >= e1e100 (layer >= 2, or layer === 1 with mag >= 100)
+    if (decimal.layer >= 2 || (decimal.layer === 1 && decimal.mag >= 100)) {
+        let slog = new Decimal(decimal.slog())
+        let slogVal = slog.toNumber()
+        if (slogVal >= 3.301 && slogVal <= 308) {
+            return hyperFormat(decimal, precision)
+        }
+        if (slogVal > 308) {
+            if (slog.gte(1e6)) return "F" + format(slog.floor())
+            else return Decimal.pow(10, slog.sub(slog.floor())).toStringWithDecimalPlaces(3) + "F" + commaFormat(slog.floor(), 0)
+        }
     }
 
     if (decimal.gte(1e3)) return standardFormat(decimal, precision)
