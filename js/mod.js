@@ -24,6 +24,8 @@ let winText = `Congratulations! You reached 10 QaVgCe Coins and beat the game!`
 
 var doNotCallTheseFunctionsEveryTick = ["blowUpEverything"]
 
+const ENDGAME_COINS = new Decimal("1e376")
+
 function getStartPoints() {
     return new Decimal(modInfo.initialStartPoints)
 }
@@ -63,13 +65,16 @@ function getPointGen() {
     return gain
 }
 
-function addedPlayerData() { return {} }
+function addedPlayerData() {
+    return {}
+}
+
 var displayThings = [
-    function() { return "Endgame: " + format(new Decimal("1e376")) + " Coins" }
+    function() { return "Endgame: " + format(ENDGAME_COINS) + " Coins" }
 ]
 
 function isEndgame() {
-    return player.points.gte(new Decimal("1e376"))
+    return player.points.gte(ENDGAME_COINS)
 }
 
 var backgroundStyle = {}
