@@ -104,16 +104,29 @@ function standardFormat(decimal, precision) {
                 return mantissa.toStringWithDecimalPlaces(precision) + " " + standardTier2(tier.sub(1).toNumber())
             }
         }
+        let big2 = [
+            "", "Mi", "Mc", "Na", "Pc", "Fm", "At", "Zp", "Yc", "Xn",
+            "Vec", "Mec", "Duec", "Trec", "Tetrec", "Pentec", "Hexec", "Heptec", "Octec", "Ennec",
+            "Ic", "UIc", "DIc", "TIc", "QaIc", "QiIc", "SxIc", "SpIc", "OcIc", "NoIc",
+            "Trc", "UTrc", "DTrc", "TTrc", "QaTrc", "QiTrc", "SxTrc", "SpTrc", "OcTrc", "NoTrc",
+            "Tec", "UTec", "DTec", "TTec", "QaTec", "QiTec", "SxTec", "SpTec", "OcTec", "NoTec",
+            "Pec", "UPec", "DPec", "TPec", "QaPec", "QiPec", "SxPec", "SpPec", "OcPec", "NoPec",
+            "Hxc", "UHxc", "DHxc", "THxc", "QaHxc", "QiHxc", "SxHxc", "SpHxc", "OcHxc", "NoHxc",
+            "Hpc", "UHpc", "DHpc", "THpc", "QaHpc", "QiHpc", "SxHpc", "SpHpc", "OcHpc", "NoHpc",
+            "Occ", "UOcc", "DOcc", "TOcc", "QaOcc", "QiOcc", "SxOcc", "SpOcc", "OcOcc", "NoOcc",
+            "Enc", "UEnc", "DEnc", "TEnc", "QaEnc", "QiEnc", "SxEnc", "SpEnc", "OcEnc", "NoEnc",
+            "Hc"
+        ]
         let logTier = tier.log10().floor()
         let exp3 = logTier.div(3).floor().toNumber()
         let lead = tier.div(Decimal.pow(1000, exp3)).floor().toNumber()
         let subExp3 = exp3 - 1
         let rem = tier.sub(Decimal.mul(lead, Decimal.pow(1000, exp3)))
         let subLead = subExp3 >= 0 ? rem.div(Decimal.pow(1000, subExp3)).floor().toNumber() : 0
-        if (exp3 <= 100) {
-            let p1 = (lead === 1 ? "" : standardTier1(lead)) + standardTier2(Math.pow(1000, exp3))
+        if (exp3 < big2.length) {
+            let p1 = (lead === 1 ? "" : standardTier1(lead)) + big2[exp3]
             if (subExp3 >= 1 && subLead > 0) {
-                let p2 = (subLead === 1 ? "" : standardTier1(subLead)) + standardTier2(Math.pow(1000, subExp3))
+                let p2 = (subLead === 1 ? "" : standardTier1(subLead)) + big2[subExp3]
                 return p1 + "-" + p2
             }
             return p1
