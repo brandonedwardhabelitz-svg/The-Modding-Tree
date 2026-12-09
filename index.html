@@ -11,7 +11,7 @@
 	<link rel="stylesheet" type="text/css" href="css/popup.css" />
 	<link rel="stylesheet" type="text/css" href="css/tree-node.css" />
 
-	<link href="https://fonts.googleapis.com/css?family=Inconsolata" rel="stylesheet">
+	<link href="https://googleapis.com" rel="stylesheet">
 
 	<script src="https://jsdelivr.net"></script>
 	<script src="js/technical/break_eternity.js"></script>
@@ -58,9 +58,9 @@
 			<br><br><br>
 			<span v-if="modInfo.discordLink"><a class="link" v-bind:href="modInfo.discordLink"
 					target="_blank">{{modInfo.discordName}}</a><br></span>
-			<a class="link" href="https://discord.gg/F3xveHV" target="_blank"
+			<a class="link" href="https://discord.gg" target="_blank"
 				v-bind:style="modInfo.discordLink ? {'font-size': '16px'} : {}">The Modding Tree Discord</a><br>
-			<a class="link" href="http://discord.gg/wwQfgPa" target="_blank" v-bind:style="{'font-size': '16px'}">Main
+			<a class="link" href="http://discord.gg" target="_blank" v-bind:style="{'font-size': '16px'}">Main
 				Prestige Tree server</a><br>
 			<br><br>
 		</div>
@@ -79,15 +79,15 @@
 				onclick="showTab('options-tab')"></img>
 			<div id="info" v-if="player.tab!='info-tab'" class="overlayThing" onclick="showTab('info-tab')"><br>i</div>
 			<div id="discord" class="overlayThing">
-				<img onclick="window.open((modInfo.discordLink ? modInfo.discordLink : 'https://discord.gg/F3xveHV'),'mywindow')"
+				<img onclick="window.open((modInfo.discordLink ? modInfo.discordLink : 'https://discord.gg'),'mywindow')"
 					src="discord.png" target="_blank"></img>
 				<ul id="discord-links">
 					<li v-if="modInfo.discordLink"><a class="link" v-bind:href="modInfo.discordLink"
 							target="_blank">{{modInfo.discordName}}</a><br></li>
-					<li><a class="link" href="https://discord.gg/F3xveHV" target="_blank"
+					<li><a class="link" href="https://discord.gg" target="_blank"
 							v-bind:style="modInfo.discordLink ? {'font-size': '16px'} : {}">The Modding Tree
 							Discord</a><br></li>
-					<li><a class="link" href="http://discord.gg/wwQfgPa" target="_blank"
+					<li><a class="link" href="http://discord.gg" target="_blank"
 							v-bind:style="{'font-size': '16px'}">Main Prestige Tree server</a></li>
 				</ul>
 			</div>
