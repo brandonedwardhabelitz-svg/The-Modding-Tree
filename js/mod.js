@@ -1,8 +1,8 @@
 let modInfo = {
-    name: "The Coin Tree",
-    id: "coin-tree-standard-4layers",
-    author: "YourName",
-    pointsName: "Coins",
+    name: "The Cosmic Forge",
+    id: "cosmic-forge-v1",
+    author: "Brandon",
+    pointsName: "Stardust",
     modFiles: ["layers.js", "tree.js"],
     discordName: "",
     discordLink: "",
@@ -11,24 +11,20 @@ let modInfo = {
 }
 
 let VERSION = {
-    num: "1.1",
-    name: "Automation Update",
+    num: "1.0",
+    name: "First Spark",
 }
 
 let changelog = `<h1>Changelog:</h1><br>
-    <h3>v1.1</h3><br>
-        - Added Layer 4: Automation (3 milestones, 10 upgrades).<br>
-        - Added full automation for Prestige, Boosters, and Galaxies.<br>
-        - New Endgame: 1.00 Mi Coins.<br>
     <h3>v1.0</h3><br>
-        - Added 3 layers and 3 challenges.<br>
-        - Endgame: 10 QaVgCe Coins.`
+        - Added Nebulae, Stars, and Black Holes.<br>
+        - Endgame: 1.00 Ce Stardust.`
 
-let winText = `Congratulations! You reached 1.00 Mi Coins and beat the game!`
+let winText = `Congratulations! You forged 1.00 Ce Stardust and completed The Cosmic Forge!`
 
 var doNotCallTheseFunctionsEveryTick = ["blowUpEverything"]
 
-const ENDGAME_COINS = new Decimal("1e3003")
+const ENDGAME_STARDUST = new Decimal("1e303")
 
 function getStartPoints() {
     return new Decimal(modInfo.initialStartPoints)
@@ -43,37 +39,25 @@ function getPointGen() {
 
     let gain = new Decimal(1)
 
-    // Layer 1 (p) Upgrades
-    if (hasUpgrade('p', 11)) gain = gain.times(3)
-    if (hasUpgrade('p', 12)) gain = gain.times(upgradeEffect('p', 12))
-    if (hasUpgrade('p', 13)) gain = gain.times(10)
-    if (hasUpgrade('p', 14)) gain = gain.times(upgradeEffect('p', 14))
-    if (hasUpgrade('p', 15)) gain = gain.pow(1.08)
+    // Layer 1: Nebulae (n)
+    if (hasUpgrade('n', 11)) gain = gain.times(3)
+    if (hasUpgrade('n', 12)) gain = gain.times(upgradeEffect('n', 12))
+    if (hasUpgrade('n', 13)) gain = gain.times(10)
+    if (hasUpgrade('n', 14)) gain = gain.pow(1.08)
+    if (inChallenge('n', 11)) gain = gain.pow(0.5)
+    if (hasChallenge('n', 11)) gain = gain.times(100)
 
-    // Layer 1 Challenge Penalty & Reward
-    if (inChallenge('p', 11)) gain = gain.pow(0.5)
-    if (hasChallenge('p', 11)) gain = gain.times(100)
+    // Layer 2: Stars (s)
+    if (player.s && player.s.unlocked) gain = gain.times(tmp.s.effect)
+    if (hasUpgrade('s', 11)) gain = gain.times(upgradeEffect('s', 11))
+    if (inChallenge('s', 11)) gain = gain.div(1e12).max(1)
+    if (hasChallenge('s', 11)) gain = gain.pow(1.12)
 
-    // Layer 2 (b) Boosts & Challenge
-    if (player.b && player.b.unlocked) gain = gain.times(tmp.b.effect)
-    if (hasUpgrade('b', 11)) gain = gain.times(upgradeEffect('b', 11))
-    if (inChallenge('b', 11)) gain = gain.div(1e15).max(1)
-    if (hasChallenge('b', 11)) gain = gain.pow(1.1)
-
-    // Layer 3 (g) Boosts & Challenge
-    if (player.g && player.g.unlocked) gain = gain.times(tmp.g.effect)
-    if (hasUpgrade('g', 11)) gain = gain.times(1e25)
-    if (inChallenge('g', 11)) gain = gain.pow(0.25)
-    if (hasChallenge('g', 11)) gain = gain.pow(1.15)
-
-    // Layer 4 (a) Boosts & Upgrades
-    if (player.a && player.a.unlocked) gain = gain.times(tmp.a.effect)
-    if (hasUpgrade('a', 11)) gain = gain.times("1e390")
-    if (hasUpgrade('a', 12)) gain = gain.times(upgradeEffect('a', 12))
-    if (hasUpgrade('a', 14)) gain = gain.pow(1.12)
-    if (hasUpgrade('a', 15)) gain = gain.times(upgradeEffect('a', 15))
-    if (hasUpgrade('a', 22)) gain = gain.pow(1.20)
-    if (hasUpgrade('a', 25)) gain = gain.pow(1.35)
+    // Layer 3: Black Holes (h)
+    if (player.h && player.h.unlocked) gain = gain.times(tmp.h.effect)
+    if (hasUpgrade('h', 11)) gain = gain.times(1e25)
+    if (inChallenge('h', 11)) gain = gain.pow(0.25)
+    if (hasChallenge('h', 11)) gain = gain.pow(1.15)
 
     return gain
 }
@@ -83,11 +67,11 @@ function addedPlayerData() {
 }
 
 var displayThings = [
-    function() { return "Endgame: " + format(ENDGAME_COINS) + " Coins" }
+    function() { return "Endgame: " + format(ENDGAME_STARDUST) + " Stardust" }
 ]
 
 function isEndgame() {
-    return player.points.gte(ENDGAME_COINS)
+    return player.points.gte(ENDGAME_STARDUST)
 }
 
 var backgroundStyle = {}
